@@ -14,6 +14,10 @@
 
 <h3>Improvements 🛠</h3>
 
+- Lightning-Qubit now builds and ships its Catalyst device library on Windows, so that
+  `lightning.qubit` can be used with `qp.qjit` there.
+  [(#XXXX)](https://github.com/PennyLaneAI/pennylane-lightning/pull/XXXX)
+
 - Adjoint differentiation on Lightning-Qubit and Lightning-Kokkos now decomposes operations to the device
   gate set, so the basis changes of `qp.PauliRot` are no longer applied as dense `2^n x 2^n` matrices.
   For a 12-qubit `PauliRot` gradient this reduces runtime from about 4.6 s to 0.01 s and peak memory

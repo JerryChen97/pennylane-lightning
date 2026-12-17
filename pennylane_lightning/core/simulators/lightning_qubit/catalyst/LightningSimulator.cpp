@@ -43,7 +43,7 @@ auto LightningSimulator::AllocateQubit() -> QubitIdType {
         const auto &original_data = this->device_sv->getDataVector();
 
         const size_t dsize = original_data.size();
-        RT_ASSERT(dsize == 1UL << num_qubits);
+        RT_ASSERT(dsize == size_t{1} << num_qubits);
         std::vector<std::complex<double>,
                     AlignedAllocator<std::complex<double>>>
             new_data(dsize << 1UL, original_data.get_allocator());
@@ -162,7 +162,7 @@ void LightningSimulator::reduceStateVector() {
     // Create a new state vector with reduced size
     auto &old_data = this->device_sv->getDataVector();
     size_t num_qubits_after = wire_id_pairs.size();
-    size_t new_size = 1UL << num_qubits_after;
+    size_t new_size = size_t{1} << num_qubits_after;
 
     std::vector<std::complex<double>> new_data(new_size);
 
@@ -217,9 +217,9 @@ void LightningSimulator::reduceStateVector() {
             size_t new_bit_pos = num_qubits_after - 1 - i;
 
             if ((new_idx >> new_bit_pos) & 1) {
-                old_idx |= (1UL << old_bit_pos);
+                old_idx |= (size_t{1} << old_bit_pos);
             } else {
-                old_idx &= ~(1UL << old_bit_pos);
+                old_idx &= ~(size_t{1} << old_bit_pos);
             }
         }
 
@@ -271,7 +271,7 @@ bool LightningSimulator::checkSingleQubitDisentangled(size_t wire,
 
     const size_t bit_pos = num_qubits - 1U - wire;
 
-    const size_t lower_mask = (1UL << bit_pos) - 1;
+    const size_t lower_mask = (size_t{1} << bit_pos) - 1;
     const size_t upper_mask = sv_size - lower_mask - 1;
 
     // The resulting 2x2 reduced density matrix of the complement system to
@@ -318,8 +318,8 @@ void LightningSimulator::checkReleasedQubitsDisentangled() {
     //     and Tr(ρ_released^2) = 1 (pure state)
     const auto &state_data = this->device_sv->getDataVector();
     const size_t num_released = free_device_qubits.size();
-    const size_t released_space_size = 1UL << num_released;
-    const size_t active_space_size = 1UL << num_active;
+    const size_t released_space_size = size_t{1} << num_released;
+    const size_t active_space_size = size_t{1} << num_active;
 
     // Map (released_idx, active_idx) to full state vector index.
     // The state vector uses interleaved indexing where released and active
@@ -336,13 +336,13 @@ void LightningSimulator::checkReleasedQubitsDisentangled() {
             if (is_released) {
                 const size_t new_bit_pos = num_released - 1 - released_bit;
                 if ((released_idx >> new_bit_pos) & 1) {
-                    idx |= (1UL << bit_pos);
+                    idx |= (size_t{1} << bit_pos);
                 }
                 released_bit++;
             } else {
                 const size_t new_bit_pos = num_active - 1 - active_bit;
                 if ((active_idx >> new_bit_pos) & 1) {
-                    idx |= (1UL << bit_pos);
+                    idx |= (size_t{1} << bit_pos);
                 }
                 active_bit++;
             }

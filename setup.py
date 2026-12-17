@@ -178,6 +178,12 @@ class CMakeBuild(build_ext):
                 source = os.path.join(f"{extdir}", f"lib{lib_name}_catalyst{shared_lib_ext}")
                 destination = os.path.join(os.getcwd(), self.build_temp)
                 shutil.copy(source, destination)
+            elif platform.system() == "Windows" and backend == "lightning_qubit":
+                # Only Lightning-Qubit builds its Catalyst device library on Windows, as a DLL
+                # without the "lib" prefix
+                source = os.path.join(f"{extdir}", f"{backend}_catalyst.dll")
+                destination = os.path.join(os.getcwd(), self.build_temp)
+                shutil.copy(source, destination)
 
 with open(os.path.join("pennylane_lightning", "core", "_version.py"), encoding="utf-8") as f:
     version = f.readlines()[-1].split()[-1].strip("\"'")

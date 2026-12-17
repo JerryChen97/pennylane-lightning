@@ -564,19 +564,24 @@ class LightningBase(Device):
         the location to the shared object with the C/C++ device implementation.
         """
 
-        # The shared object file extension varies depending on the underlying operating system
+        # The shared object file extension varies depending on the underlying operating system,
+        # and Windows DLLs do not carry the "lib" prefix
         file_extension = ""
+        lib_prefix = "lib"
         OS = sys.platform
         if OS == "linux":
             file_extension = ".so"
         elif OS == "darwin":
             file_extension = ".dylib"
+        elif OS == "win32":
+            file_extension = ".dll"
+            lib_prefix = ""
         else:
             raise RuntimeError(
                 f"'{lightning_device_name}' shared library not available for '{OS}' platform"
             )
 
-        lib_name = "lib" + lightning_lib_name + "_catalyst" + file_extension
+        lib_name = lib_prefix + lightning_lib_name + "_catalyst" + file_extension
         package_root = Path(__file__).parent
 
         # The absolute path of the plugin shared object varies according to the installation mode.
