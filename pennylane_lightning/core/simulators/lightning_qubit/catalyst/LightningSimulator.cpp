@@ -791,7 +791,7 @@ void LightningSimulator::PartialCounts(DataView<double, 1> &eigvals,
 auto LightningSimulator::Measure(QubitIdType wire,
                                  std::optional<int32_t> postselect) -> Result {
     // get a measurement
-    std::vector<QubitIdType> wires = {reinterpret_cast<QubitIdType>(wire)};
+    std::vector<QubitIdType> wires = {wire};
 
     std::vector<double> probs(1U << wires.size());
     DataView<double, 1> buffer_view(probs);

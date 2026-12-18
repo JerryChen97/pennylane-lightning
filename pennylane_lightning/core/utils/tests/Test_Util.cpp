@@ -283,38 +283,38 @@ TEST_CASE("Util::createRandomWiresSubset", "[createRandomWiresSubset]") {
 
 TEST_CASE("Util::isElementInVector", "[isElementInVector]") {
     std::vector<std::size_t> wires = {0, 1, 4, 5};
-    REQUIRE(isElementInVector(wires, 0UL));
-    REQUIRE(isElementInVector(wires, 1UL));
-    REQUIRE(isElementInVector(wires, 4UL));
-    REQUIRE(isElementInVector(wires, 5UL));
-    REQUIRE(!isElementInVector(wires, 2UL));
+    REQUIRE(isElementInVector(wires, std::size_t{0}));
+    REQUIRE(isElementInVector(wires, std::size_t{1}));
+    REQUIRE(isElementInVector(wires, std::size_t{4}));
+    REQUIRE(isElementInVector(wires, std::size_t{5}));
+    REQUIRE(!isElementInVector(wires, std::size_t{2}));
 }
 
 TEST_CASE("Util::findElementInVector", "[findElementInVector]") {
     std::vector<std::size_t> wires = {0, 1, 4};
-    auto it = findElementInVector(wires, 0UL);
+    auto it = findElementInVector(wires, std::size_t{0});
     REQUIRE(it != wires.end());
     REQUIRE(*it == static_cast<std::size_t>(0));
-    it = findElementInVector(wires, 1UL);
+    it = findElementInVector(wires, std::size_t{1});
     REQUIRE(it != wires.end());
     REQUIRE(*it == static_cast<std::size_t>(1));
-    it = findElementInVector(wires, 4UL);
+    it = findElementInVector(wires, std::size_t{4});
     REQUIRE(it != wires.end());
     REQUIRE(*it == static_cast<std::size_t>(4));
-    it = findElementInVector(wires, 2UL);
+    it = findElementInVector(wires, std::size_t{2});
     REQUIRE(it == wires.end());
 
     wires = {};
-    it = findElementInVector(wires, 7UL);
+    it = findElementInVector(wires, std::size_t{7});
     REQUIRE(it == wires.end());
 }
 
 TEST_CASE("Util::getElementIndexInVector", "[getElementIndexInVector]") {
     std::vector<std::size_t> wires = {0, 1, 4, 5};
-    REQUIRE(getElementIndexInVector(wires, 0UL) == 0);
-    REQUIRE(getElementIndexInVector(wires, 1UL) == 1);
-    REQUIRE(getElementIndexInVector(wires, 4UL) == 2);
-    REQUIRE(getElementIndexInVector(wires, 5UL) == 3);
+    REQUIRE(getElementIndexInVector(wires, std::size_t{0}) == 0);
+    REQUIRE(getElementIndexInVector(wires, std::size_t{1}) == 1);
+    REQUIRE(getElementIndexInVector(wires, std::size_t{4}) == 2);
+    REQUIRE(getElementIndexInVector(wires, std::size_t{5}) == 3);
 
     PL_REQUIRE_THROWS_MATCHES(
         getElementIndexInVector(wires, static_cast<std::size_t>(2)),
