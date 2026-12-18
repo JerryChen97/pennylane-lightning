@@ -38,6 +38,8 @@ namespace Pennylane::Util {
  * This class is a singleton that manages the dynamic loading of BLAS libraries.
  * It will search for the BLAS libraries in the given path, or in the RPATH
  * - The path provided by the SCIPY_OPENBLAS32_LIB macro.
+ * - On Windows, which has no RPATH, in the scipy-openblas32 package next to
+ *   the package of the library or Python extension that loads it.
  */
 class BLASLibLoaderManager final {
   private:
@@ -52,6 +54,50 @@ class BLASLibLoaderManager final {
 #endif
 
     std::shared_ptr<SharedLibLoader> blasLib_;
+
+#ifdef _MSC_VER
+    /**
+     * @brief Find the BLAS library where the RPATH of Linux and macOS builds
+     * points ($ORIGIN/../scipy_openblas32/lib): in the scipy-openblas32
+     * package next to the package of the module (DLL or Python extension)
+     * that contains this code.
+     *
+     * @return The path to the library, or an empty path if it is not there.
+     */
+    [[nodiscard]] auto findPackagedBLASLib() const -> std::filesystem::path {
+        static const char anchor = 0;
+        HMODULE module = nullptr;
+        if (!GetModuleHandleExW(
+                GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                    GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                reinterpret_cast<LPCWSTR>(&anchor), &module)) {
+            return {};
+        }
+        std::wstring modulePath(MAX_PATH, L'\0');
+        DWORD length = 0;
+        while ((length = GetModuleFileNameW(
+                    module, modulePath.data(),
+                    static_cast<DWORD>(modulePath.size()))) ==
+               modulePath.size()) {
+            modulePath.resize(2 * modulePath.size());
+        }
+        if (length == 0) {
+            return {};
+        }
+        modulePath.resize(length);
+
+        const auto scipyLibsPath =
+            std::filesystem::path(modulePath).parent_path().parent_path() /
+            "scipy_openblas32" / "lib";
+        for (const auto &name : {blas_lib_name_, blas_lib_name_legacy_}) {
+            std::error_code error;
+            if (std::filesystem::exists(scipyLibsPath / name, error)) {
+                return scipyLibsPath / name;
+            }
+        }
+        return {};
+    }
+#endif
 
     /**
      * @brief BLASLibLoaderManager.
@@ -70,6 +116,11 @@ class BLASLibLoaderManager final {
         } else {
             // LCOV_EXCL_START
             libPathStr = blas_lib_name_; // For RPATH search from shared lib
+#ifdef _MSC_VER
+            if (const auto libPath = findPackagedBLASLib(); !libPath.empty()) {
+                libPathStr = libPath.string();
+            }
+#endif
             // LCOV_EXCL_STOP
         }
 

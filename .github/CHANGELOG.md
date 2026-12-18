@@ -79,6 +79,11 @@
 
 <h3>Bug fixes 🐛</h3>
 
+- On Windows, Lightning now finds the OpenBLAS library of an installed `scipy-openblas32` package,
+  which it loads at run time to diagonalize Hermitian observables measured with shots. Windows has
+  no RPATH, so Lightning looked the library up only in the system's search path, where it is not.
+  [(#XXXX)](https://github.com/PennyLaneAI/pennylane-lightning/pull/XXXX)
+
 - The Linux and macOS wheels are now Release builds, and the Linux Lightning-Qubit wheels include the
   OpenMP gate and measurement kernels (`LQ_ENABLE_KERNEL_OMP`), which also makes the wheels smaller.
   The macOS wheels are built without OpenMP, since a bundled `libomp` conflicts with PyTorch's; the
