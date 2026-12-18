@@ -32,6 +32,10 @@ target_compile_features(lightning_compile_options INTERFACE cxx_std_20)
 
 if(MSVC) # For M_PI
     target_compile_options(lightning_compile_options INTERFACE /D_USE_MATH_DEFINES)
+    # Since Visual Studio 2022 17.10, std::mutex has a constexpr constructor that older versions of
+    # msvcp140.dll do not support. Lightning runs in the Python process, where a package may have
+    # loaded an older msvcp140.dll first: keep the former constructor, which they all support.
+    target_compile_options(lightning_compile_options INTERFACE /D_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR)
 endif()
 
 # Add -fwrapv, -fno-plt in Clang
