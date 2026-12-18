@@ -204,6 +204,15 @@ if(ENABLE_PYTHON AND NOT DEFINED PL_CLIFFISH)
 
     set_target_properties("${PL_BACKEND}_ops" PROPERTIES CXX_VISIBILITY_PRESET hidden)
     target_compile_definitions("${PL_BACKEND}_ops" PRIVATE VERSION_INFO=${VERSION_STRING})
+
+    # Multi-config generators, such as the Visual Studio generator that setup.py uses on Windows,
+    # add a per-config subdirectory (RelWithDebInfo) to the output directory, where Python does not
+    # find the module after `pip install`. The generator expression prevents it.
+    if (CMAKE_LIBRARY_OUTPUT_DIRECTORY)
+        set_target_properties("${PL_BACKEND}_ops" PROPERTIES
+            LIBRARY_OUTPUT_DIRECTORY "$<1:${CMAKE_LIBRARY_OUTPUT_DIRECTORY}>"
+            RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_LIBRARY_OUTPUT_DIRECTORY}>")
+    endif()
 endif()
 
 install(TARGETS pennylane_lightning
